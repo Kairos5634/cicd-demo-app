@@ -1,0 +1,24 @@
+{
+  "name": "cicd-demo-app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kairos5634/cicd-demo-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Kairos5634/cicd-demo-app/issues"
+  },
+  "homepage": "https://github.com/Kairos5634/cicd-demo-app#readme"
+}
