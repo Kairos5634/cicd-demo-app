@@ -36,33 +36,39 @@ pipeline {
         }
 
        stage('Build Image') {
+            when { not { branch 'main' } }
             steps { sh 'docker build -t $IMAGE .' }
         }
 
        stage('Trivy Scan') {
+	    when { not { branch 'main' } }
             steps {
                 sh 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.2 image --severity CRITICAL --ignore-unfixed --exit-code 1 $IMAGE'
             }
        }
 
        stage('Push to ECR') {
-            when { anyOf { branch 'develop'; branch 'main' } }
+            when  { branch 'develop' }
             steps {
                 sh 'aws ecr get-login-password --region us-east-1 | docker login -u AWS --password-stdin $REGISTRY'
                 sh 'docker push $IMAGE'
             }
        }
 
-        stage('Staging') {
+       stage('Staging') {
             when { branch 'develop' }
-            steps { echo 'Deploy to staging (Step 7)' }
-        }
-        stage('Production') {
-            when { branch 'main' }
-            steps { echo 'Deploy to production (Step 7)' }
-        }
-    }
+            steps { sh 'sh scripts/deploy.sh staging $IMAGE' }
+       }
+       stage('Production') {
+           when {
+               beforeInput true
+               branch 'main'
+           }
+           options { timeout(time: 30, unit: 'MINUTES') }
+           input { message 'Deploy to production?' }
+           steps {
+               sh 'sh scripts/deploy.sh prod $REGISTRY/cicd-demo-app:$(git rev-parse HEAD^2 | cut -c1-7)'
+           }
+      }
+ }
 }
-
-
-
