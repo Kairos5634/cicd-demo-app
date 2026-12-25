@@ -1,4 +1,4 @@
-@Library('sared-lib') _
+@Library('shared-lib') _
 
 pipeline {
     agent { label 'ecs-agent' }
