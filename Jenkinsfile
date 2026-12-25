@@ -1,3 +1,5 @@
+@Library('shared-lib') _
+
 pipeline {
     agent { label 'ecs-agent' }
 
@@ -47,17 +49,14 @@ pipeline {
             }
        }
 
-       stage('Push to ECR') {
-            when  { branch 'develop' }
-            steps {
-                sh 'aws ecr get-login-password --region us-east-1 | docker login -u AWS --password-stdin $REGISTRY'
-                sh 'docker push $IMAGE'
-            }
+       stage('Push to ECR') { 
+	    when { branch 'develop'}
+            steps { script { 'pushToEcr(Env.IMAGE)' } } 
        }
 
        stage('Staging') {
-            when { branch 'develop' }
-            steps { sh 'sh scripts/deploy.sh staging $IMAGE' }
+	    when { branch 'develop'}
+            steps { script { deployEcs('staging', env.IMAGE) } }
        }
        stage('Production') {
            when {
@@ -67,7 +66,10 @@ pipeline {
            options { timeout(time: 30, unit: 'MINUTES') }
            input { message 'Deploy to production?' }
            steps {
-               sh 'sh scripts/deploy.sh prod $REGISTRY/cicd-demo-app:$(git rev-parse HEAD^2 | cut -c1-7)'
+               script {
+                   def tag = sh(script: 'git rev-parse HEAD^2 | cut -c1-7', returnStdout: true).trim()
+                   deployEcs('prod', "${env.REGISTRY}/cicd-demo-app:${tag}")
+               } 
            }
       }
  }
