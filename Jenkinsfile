@@ -51,7 +51,7 @@ pipeline {
 
        stage('Push to ECR') { 
 	    when { branch 'develop'}
-            steps { script { 'pushToEcr(Env.IMAGE)' } } 
+            steps { script { pushToEcr(env.IMAGE) } } 
        }
 
        stage('Staging') {
