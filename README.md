@@ -17,6 +17,23 @@ flowchart LR
     J -->|notify| SL[Slack]
 ```
 
+## Screenshots
+
+### Staging pipeline (`develop`)
+![Staging pipeline](docs/staging-pipeline.png)
+
+### Manual approval (`main`)
+![Production approval](docs/approval.png)
+
+### Production pipeline (`main`)
+![Production pipeline](docs/production-pipeline.png)
+
+### SonarQube quality gate
+![SonarQube overview](docs/sonarqube.png)
+
+### Slack notifications
+![Slack notifications](docs/slack.png)
+
 ## Tech stack
 
 | Area | Tools |
