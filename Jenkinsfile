@@ -58,6 +58,7 @@ pipeline {
 	    when { branch 'develop'}
             steps { script { deployEcs('staging', env.IMAGE) } }
        }
+
        stage('Production') {
            when {
                beforeInput true
@@ -73,4 +74,9 @@ pipeline {
            }
       }
  }
+post {
+    always {
+        script { notifySlack() }
+    }
+}
 }
