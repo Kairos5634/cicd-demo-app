@@ -1,0 +1,18 @@
+{
+  "family": "__FAMILY__",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::060459035694:role/ecsTaskExecutionRole",
+  "containerDefinitions": [{
+    "name": "app",
+    "image": "__IMAGE__",
+    "portMappings": [{ "containerPort": 3000 }],
+    "healthCheck": { "command": ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"] },
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": { "awslogs-group": "/ecs/cicd-demo", "awslogs-region": "us-east-1", "awslogs-stream-prefix": "app" }
+    }
+  }]
+}
